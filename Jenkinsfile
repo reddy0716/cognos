@@ -12,7 +12,7 @@ ENV TARGETOS="linux"
 ENV TARGETARCH="amd64"
 ENV KUSTOMIZE_VERSION="5.0.0"
 
-# Install required packages and .NET 10 SDK
+# Install required packages and .NET 10 & .NET 8 SDK
 RUN yum update -y \
   && yum install -y unzip \
   && yum install -y zip \
@@ -91,7 +91,7 @@ RUN mkdir -p /etc/dotnet \
   && echo "${DOTNET_ROOT}" > /etc/dotnet/install_location \
   && echo "${DOTNET_ROOT}" > /etc/dotnet/install_location_x64
 
-# Verify .NET installation in the final image
+# Verify both .NET SDKs and runtimes in the final image
 RUN echo "DOTNET_ROOT=${DOTNET_ROOT}" \
   && echo "DOTNET_ROOT_X64=${DOTNET_ROOT_X64}" \
   && test -d "${DOTNET_ROOT}/host/fxr" \
@@ -99,6 +99,10 @@ RUN echo "DOTNET_ROOT=${DOTNET_ROOT}" \
   && dotnet --info \
   && dotnet --list-sdks \
   && dotnet --list-runtimes \
+  && dotnet --list-sdks | grep -E '^8\.0\.' \
+  && dotnet --list-sdks | grep -E '^10\.0\.' \
+  && dotnet --list-runtimes | grep -E '^Microsoft\.NETCore\.App 8\.0\.' \
+  && dotnet --list-runtimes | grep -E '^Microsoft\.NETCore\.App 10\.0\.' \
   && java -version
 
 RUN unset http_proxy
